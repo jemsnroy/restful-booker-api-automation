@@ -1,7 +1,9 @@
 import { expect } from "../utils/custom-expect";
 import { test } from "../utils/fixtures";
 
+// Authentication API tests for POST /auth
 test.describe("Verify authentication", { tag: ["@Authentication"] }, () => {
+  // Happy path: valid credentials return 201 with a non-empty token
   test(
     "Verify successful authentication using valid credentials",
     { tag: ["@AUTH_001"] },
@@ -35,6 +37,7 @@ test.describe("Verify authentication", { tag: ["@Authentication"] }, () => {
     },
   );
 
+  // Negative path: Restful Booker returns 200 (not 401) with a "reason" on bad credentials
   test(
     "Verify authentication fails with an invalid password",
     { tag: ["@AUTH_002"] },
