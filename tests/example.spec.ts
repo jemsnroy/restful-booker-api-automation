@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect } from "../utils/custom-expect";
 import { test } from "../utils/fixtures";
 
 test.describe("Verify authentication", { tag: ["@Authentication"] }, () => {
@@ -57,7 +57,7 @@ test.describe("Verify authentication", { tag: ["@Authentication"] }, () => {
 
       // Assert: Authentication error
       expect(responseBody).toHaveProperty("reason");
-      expect(responseBody.reason).toEqual("Bad credentials");
+      expect(responseBody.reason).shouldEqual("Bad credentials");
 
       // Assert: No authentication token generated
       expect(responseBody).not.toHaveProperty("token");
