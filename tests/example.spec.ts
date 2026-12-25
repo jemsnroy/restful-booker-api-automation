@@ -1,0 +1,69 @@
+import { expect } from "@playwright/test";
+import { test } from "../utils/fixtures";
+
+test.describe("Verify authentication", { tag: ["@Authentication"] }, () => {
+  test(
+    "Verify successful authentication using valid credentials",
+    { tag: ["@AUTH_001"] },
+    async ({ api }) => {
+      const responseBody = await api
+        .path("/auth")
+        .headers({
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        })
+        .body({
+          username: "admin",
+          password: "password123",
+        })
+        .POST(201);
+
+      expect(responseBody).toBeTruthy();
+      expect(responseBody).toHaveProperty("token");
+
+      // Assert: Validate token
+      const token = responseBody.token;
+
+      expect(typeof token).toBe("string");
+      expect(token).not.toBe("");
+
+      // Assert: Validate token formatting
+      expect(token.trim()).toBe(token);
+
+      // Assert: Verify absence of authentication errors
+      expect(responseBody).not.toHaveProperty("reason");
+    },
+  );
+
+  test(
+    "Verify authentication fails with an invalid password",
+    { tag: ["@AUTH_002"] },
+    async ({ api }) => {
+      const responseBody = await api
+        .path("/auth")
+        .headers({
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        })
+        .body({
+          username: "admin",
+          password: "invalidPassword123",
+        })
+        .POST(200);
+
+      expect(responseBody).toBeTruthy();
+      // Assert: Response structure
+      expect(typeof responseBody).toBe("object");
+
+      // Assert: Authentication error
+      expect(responseBody).toHaveProperty("reason");
+      expect(responseBody.reason).toEqual("Bad credentials");
+
+      // Assert: No authentication token generated
+      expect(responseBody).not.toHaveProperty("token");
+      // Assert: Sensitive information not exposed
+      expect(responseBody).not.toHaveProperty("password");
+      expect(JSON.stringify(responseBody)).not.toContain("invalidPassword123");
+    },
+  );
+});
